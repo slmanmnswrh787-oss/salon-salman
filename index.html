@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صالون سلمان بسورم - حجز موعد</title>
+  <style>
+    :root {
+      --bg: #0c0c0d;
+      --card: #161618;
+      --border: #2a2a2e;
+      --red: #e11d48;
+      --red-hover: #be123c;
+      --text: #f5f5f5;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    header { text-align: center; padding: 20px 12px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .badge { display: inline-block; background: rgba(225,29,72,0.15); color: var(--red); border: 1px solid var(--red); padding: 4px 12px; border-radius: 999px; font-size: 12px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .section h2 { margin: 0 0 12px; font-size: 16px; color: #fff; }
+    .services { display: grid; gap: 10px; }
+    .service-btn {
+      width: 100%; text-align: right; background: #1e1e22; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      font-size: 15px; cursor: pointer; transition: 0.2s;
+    }
+    .service-btn.active { border-color: var(--red); background: rgba(225,29,72,0.15); font-weight: 700; }
+    .grid-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip {
+      background: #1e1e22; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 13px; cursor: pointer;
+    }
+    .chip.active { border-color: var(--red); background: rgba(225,29,72,0.2); font-weight: 700; }
+    input {
+      width: 100%; background: #101012; color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    input:focus { border-color: var(--red); }
+    .summary { font-size: 13px; color: var(--muted); background: #101012; border-radius: 10px; padding: 10px; margin-bottom: 12px; line-height: 1.7; }
+    .cta {
+      width: 100%; background: var(--red); color: #fff; border: none; border-radius: 12px;
+      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .cta:hover { background: var(--red-hover); }
+    .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">طرطوس • بسورم</div>
+      <h1>صالون سلمان بسورم</h1>
+      <p class="sub">أوقات الدوام: يومياً من 10:00 صباحاً حتى 9:00 مساءً</p>
+    </header>
+
+    <div class="section">
+      <h2>1) اختر الخدمة</h2>
+      <div class="services" id="services">
+        <button class="service-btn active" data-val="تدريج">تدريج</button>
+        <button class="service-btn" data-val="شعر وذقن">شعر وذقن</button>
+        <button class="service-btn" data-val="صبغة">صبغة</button>
+        <button class="service-btn" data-val="عناية بالبشرة">عناية بالبشرة</button>
+        <button class="service-btn" data-val="مساج">مساج</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>2) اختر اليوم</h2>
+      <div class="grid-days" id="days"></div>
+    </div>
+
+    <div class="section">
+      <h2>3) اختر الساعة</h2>
+      <div class="grid-times" id="times"></div>
+    </div>
+
+    <div class="section">
+      <h2>4) بياناتك</h2>
+      <input type="text" id="clientName" placeholder="اسمك الكريم" />
+      <input type="tel" id="clientPhone" placeholder="رقم موبايلك (مثال: 09xxxxxxxx)" />
+      <div class="summary" id="summary"></div>
+      <button class="cta" id="bookBtn">احجز وأكد عالواتساب</button>
+    </div>
+
+    <p class="footer-note">طرطوس - بسورم • 0996893312</p>
+  </div>
+
+  <script>
+    const phone = "963996893312";
+    let selectedService = "تدريج";
+    let selectedDay = "";
+    let selectedTime = "10:00 ص";
+
+    document.querySelectorAll("#services .service-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#services .service-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedService = btn.dataset.val;
+        updateSummary();
+      });
+    });
+
+    const daysEl = document.getElementById("days");
+    const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    for (let i = 0; i < 4; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const label = i === 0 ? "اليوم" : dayNames[d.getDay()];
+      const dateStr = `${d.getDate()}/${d.getMonth() + 1}`;
+      const fullVal = `${label} ${dateStr}`;
+      const div = document.createElement("div");
+      div.className = "chip" + (i === 0 ? " active" : "");
+      div.innerHTML = `${label}<br>${dateStr}`;
+      if (i === 0) selectedDay = fullVal;
+      div.addEventListener("click", () => {
+        document.querySelectorAll("#days .chip").forEach(c => c.classList.remove("active"));
+        div.classList.add("active");
+        selectedDay = fullVal;
+        updateSummary();
+      });
+      daysEl.appendChild(div);
+    }
+
+    const times = [
+      "10:00 ص", "10:30 ص", "11:00 ص", "11:30 ص",
+      "12:00 م", "12:30 م", "1:00 م", "1:30 م",
+      "2:00 م", "2:30 م", "3:00 م", "3:30 م",
+      "4:00 م", "4:30 م", "5:00 م", "5:30 م",
+      "6:00 م", "6:30 م", "7:00 م", "7:30 م",
+      "8:00 م", "8:30 م", "9:00 م"
+    ];
+    const timesEl = document.getElementById("times");
+    times.forEach((t, i) => {
+      const div = document.createElement("div");
+      div.className = "chip" + (i === 0 ? " active" : "");
+      div.textContent = t;
+      div.addEventListener("click", () => {
+        document.querySelectorAll("#times .chip").forEach(c => c.classList.remove("active"));
+        div.classList.add("active");
+        selectedTime = t;
+        updateSummary();
+      });
+      timesEl.appendChild(div);
+    });
+
+    function updateSummary() {
+      document.getElementById("summary").innerHTML =
+        `<b>الخدمة:</b> ${selectedService}<br><b>الموعد:</b> ${selectedDay} - الساعة ${selectedTime}`;
+    }
+    updateSummary();
+
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const name = document.getElementById("clientName").value.trim() || "غير مذكور";
+      const cPhone = document.getElementById("clientPhone").value.trim() || "غير مذكور";
+      const msg =
+        `مرحباً صالون سلمان بسورم، بدي أحجز موعد:\n` +
+        `• الخدمة: ${selectedService}\n` +
+        `• اليوم: ${selectedDay}\n` +
+        `• الساعة: ${selectedTime}\n` +
+        `• الاسم: ${name}\n` +
+        `• رقم الموبايل: ${cPhone}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+  </script>
+</body>
+</html>
